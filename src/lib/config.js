@@ -21,6 +21,11 @@ export const config = {
         env: process.env.APP_ENV || process.env.NODE_ENV || 'production',
         debug: bool(process.env.APP_DEBUG),
         url: APP_URL,
+        urlFor(path = '') {
+            const base = APP_URL.replace(/\/+$/, '');
+            const clean = path.startsWith('/') ? path : `/${path}`;
+            return `${base}${clean}`;
+        },
         demo_mode: bool(process.env.APP_DEMO_MODE ?? process.env.DEMO_MODE),
         installed: bool(process.env.APP_INSTALLED, true),
         timezone: 'UTC',

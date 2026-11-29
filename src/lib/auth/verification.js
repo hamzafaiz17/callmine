@@ -18,7 +18,8 @@ export function sign(url) {
 
 /** Build an absolute signed URL that expires `seconds` from now. */
 export function signedUrl(path, params = {}, seconds = 3600) {
-    const url = new URL(path, config.app.url);
+    const full = config.app.urlFor(path);
+    const url = new URL(full);
     for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
     url.searchParams.set('expires', String(Math.floor(Date.now() / 1000) + seconds));
 

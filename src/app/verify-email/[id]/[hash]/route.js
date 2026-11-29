@@ -10,14 +10,14 @@ export const GET = handler(async (request, { params }) => {
     const { id, hash } = await params;
 
     if (!hasValidSignature(request.url)) {
-        return NextResponse.redirect(new URL('/verify-email?status=invalid', config.app.url));
+        return NextResponse.redirect(config.app.urlFor('/verify-email?status=invalid'));
     }
 
     const user = await currentUser();
-    if (!user) return NextResponse.redirect(new URL('/login', config.app.url));
-    if (String(user.id) !== String(id)) return NextResponse.redirect(new URL('/verify-email', config.app.url));
+    if (!user) return NextResponse.redirect(config.app.urlFor('/login'));
+    if (String(user.id) !== String(id)) return NextResponse.redirect(config.app.urlFor('/verify-email'));
     if (emailVerificationHash(user.email) !== hash) {
-        return NextResponse.redirect(new URL('/verify-email?status=invalid', config.app.url));
+        return NextResponse.redirect(config.app.urlFor('/verify-email?status=invalid'));
     }
 
     if (!user.email_verified_at) {
@@ -27,5 +27,5 @@ export const GET = handler(async (request, { params }) => {
         });
     }
 
-    return NextResponse.redirect(new URL('/app/dashboard?verified=1', config.app.url));
+    return NextResponse.redirect(config.app.urlFor('/app/dashboard?verified=1'));
 });

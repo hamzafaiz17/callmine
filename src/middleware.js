@@ -16,14 +16,22 @@ export async function middleware(request) {
     // Admin area (except its own login page) needs the admin cookie.
     if (pathname.startsWith('/admin') && pathname !== '/admin/login') {
         const admin = await verifyToken(request.cookies.get(ADMIN_COOKIE)?.value);
-        if (!admin?.uid) return NextResponse.redirect(new URL('/admin/login', request.url));
+        if (!admin?.uid) {
+            const url = request.nextUrl.clone();
+            url.pathname = '/admin/login';
+            return NextResponse.redirect(url);
+        }
         return NextResponse.next();
     }
 
     // An authenticated admin skips the admin login page.
     if (pathname === '/admin/login') {
         const admin = await verifyToken(request.cookies.get(ADMIN_COOKIE)?.value);
-        if (admin?.uid) return NextResponse.redirect(new URL('/admin', request.url));
+        if (admin?.uid) {
+            const url = request.nextUrl.clone();
+            url.pathname = '/admin';
+            return NextResponse.redirect(url);
+        }
         return NextResponse.next();
     }
 
@@ -31,7 +39,8 @@ export async function middleware(request) {
     if (pathname.startsWith('/app')) {
         const session = await verifyToken(request.cookies.get(USER_COOKIE)?.value);
         if (!session?.uid) {
-            const url = new URL('/login', request.url);
+            const url = request.nextUrl.clone();
+            url.pathname = '/login';
             url.searchParams.set('redirect', pathname);
             return NextResponse.redirect(url);
         }
@@ -41,7 +50,11 @@ export async function middleware(request) {
     // Guest-only auth screens.
     if (GUEST_ONLY.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
         const session = await verifyToken(request.cookies.get(USER_COOKIE)?.value);
-        if (session?.uid) return NextResponse.redirect(new URL('/app/dashboard', request.url));
+        if (session?.uid) {
+            const url = request.nextUrl.clone();
+            url.pathname = '/app/dashboard';
+            return NextResponse.redirect(url);
+        }
     }
 
     return NextResponse.next();
