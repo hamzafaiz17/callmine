@@ -2,7 +2,7 @@
 
 import { route } from '@/lib/route';
 import { useState } from 'react';
-import { Head, router } from '@/lib/page-router';
+import { Head, apiUrl, router } from '@/lib/page-router';
 import axios from 'axios';
 import ClientLayout from '@/layouts/ClientLayout';
 import PageOverview from '@/components/PageOverview';
@@ -19,7 +19,7 @@ function fmtDur(s) { if (!s) return '0:00'; const m = Math.floor(s / 60), r = s 
 
 function DetailModal({ callId, onClose }) {
     const [data, setData] = useState(null);
-    if (!data && callId) axios.get(route('client.calls.show', callId)).then((r) => setData(r.data)).catch(() => setData({ error: true }));
+    if (!data && callId) axios.get(apiUrl(route('client.calls.show', callId))).then((r) => setData(r.data)).catch(() => setData({ error: true }));
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
             <div className="max-h-[85vh] w-full max-w-2xl overflow-auto rounded-soft-lg bg-white dark:bg-ink-900 p-5 shadow-soft-xl" onClick={(e) => e.stopPropagation()}>

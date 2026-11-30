@@ -95,8 +95,12 @@ function getBasePath() {
     if (appUrl) {
         try {
             const p = new URL(appUrl).pathname.replace(/\/+$/, '');
-            return p;
+            if (p) return p;
         } catch {}
+    }
+    if (typeof window !== 'undefined') {
+        const match = window.location.pathname.match(/^(\/[^\/]+)\/(admin|app|login|register|api|password|verify)/);
+        if (match) return match[1];
     }
     return '';
 }

@@ -2,7 +2,7 @@
 
 import { route } from '@/lib/route';
 import { useRef, useState } from 'react';
-import { Head, router } from '@/lib/page-router';
+import { Head, apiUrl, router } from '@/lib/page-router';
 import axios from 'axios';
 import ClientLayout from '@/layouts/ClientLayout';
 import PageOverview from '@/components/PageOverview';
@@ -23,7 +23,7 @@ function VoiceCard({ voice }) {
         try {
             let src = voice.preview_url;
             if (!src) {
-                const { data } = await axios.post(route('client.voices.preview', voice.id));
+                const { data } = await axios.post(apiUrl(route('client.voices.preview', voice.id)));
                 src = data.url || data.data;
             }
             if (!src) { setState('idle'); return; }

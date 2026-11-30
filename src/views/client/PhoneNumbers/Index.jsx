@@ -2,7 +2,7 @@
 
 import { route } from '@/lib/route';
 import { useState } from 'react';
-import { Head, router } from '@/lib/page-router';
+import { Head, apiUrl, router } from '@/lib/page-router';
 import axios from 'axios';
 import ClientLayout from '@/layouts/ClientLayout';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +23,7 @@ function BuyModal({ twilioConfigured, cost, onClose }) {
     const search = async () => {
         setLoading(true);
         try {
-            const { data } = await axios.post(route('client.phone-numbers.search'), q);
+            const { data } = await axios.post(apiUrl(route('client.phone-numbers.search')), q);
             setResults(data.numbers || []);
             if (data.error) alert(data.error);
         } finally { setLoading(false); }

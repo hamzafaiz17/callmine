@@ -2,7 +2,7 @@
 
 import { route } from '@/lib/route';
 import { useState } from 'react';
-import { Head, router } from '@/lib/page-router';
+import { Head, apiUrl, router } from '@/lib/page-router';
 import axios from 'axios';
 import AdminLayout from '@/layouts/AdminLayout';
 import PageOverview from '@/components/PageOverview';
@@ -16,7 +16,7 @@ function BuyModal({ twilioConfigured, onClose }) {
     const [q, setQ] = useState({ country: 'US', area_code: '', type: 'local' });
     const [results, setResults] = useState([]);
     const [manual, setManual] = useState({ phone: '', type: 'local', country: 'US' });
-    const search = async () => { const { data } = await axios.post(route('admin.phone-pool.search'), q); setResults(data.numbers || []); if (data.error) alert(data.error); };
+    const search = async () => { const { data } = await axios.post(apiUrl(route('admin.phone-pool.search')), q); setResults(data.numbers || []); if (data.error) alert(data.error); };
     const buy = (p) => router.post(route('admin.phone-pool.buy'), p, { preserveScroll: true, onSuccess: onClose });
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>

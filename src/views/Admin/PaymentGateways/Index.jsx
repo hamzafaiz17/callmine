@@ -7,7 +7,7 @@ import PaymentGatewayEditModal from '@/components/PaymentGatewayEditModal';
 import PageOverview from '@/components/PageOverview';
 import StatCards from '@/components/StatCards';
 import { Button, Card } from '@/components/ui';
-import { Head, router, usePage } from '@/lib/page-router';
+import { Head, apiUrl, router, usePage } from '@/lib/page-router';
 import axios from 'axios';
 
 export default function AdminPaymentGatewaysIndex({ gateways = [], stats = [], flash = {} }) {
@@ -24,7 +24,7 @@ export default function AdminPaymentGatewaysIndex({ gateways = [], stats = [], f
         setFormData(null);
         setLoading(true);
         try {
-            const { data } = await axios.get(route('admin.payment-gateways.show', gatewayKey));
+            const { data } = await axios.get(apiUrl(route('admin.payment-gateways.show', gatewayKey)));
             setFormData(data);
         } catch (e) {
             setFetchError(e?.response?.data?.message || 'Failed to load gateway config');
