@@ -5,7 +5,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import PageOverview from '@/components/PageOverview';
 import StatCards from '@/components/StatCards';
 import { Badge, Button, Card, Modal, Pagination, Tooltip } from '@/components/ui';
-import { Head, router, useForm, usePage } from '@/lib/page-router';
+import { Head, apiUrl, router, useForm, usePage } from '@/lib/page-router';
 import { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -133,7 +133,7 @@ export default function AdminClientsIndex({ clients, plans = [], stats = [], fil
     const fetchClientUsers = useCallback(async (client) => {
         setUsersLoading(true);
         try {
-            const { data } = await axios.get(route('admin.clients.users.index', { client: client.id }));
+            const { data } = await axios.get(apiUrl(route('admin.clients.users.index', { client: client.id })));
             setClientUsers(data.users || []);
             setTeamRoles(data.roles || []);
             setManageUsersClient(data.client || { id: client.id, name: client.name });
