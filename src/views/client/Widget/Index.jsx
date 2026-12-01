@@ -5,7 +5,7 @@ import ClientLayout from '@/layouts/ClientLayout';
 import PageOverview from '@/components/PageOverview';
 import StatCards from '@/components/StatCards';
 import { Head, useForm, usePage } from '@/lib/page-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     Globe,
     MessageCircle,
@@ -19,6 +19,13 @@ import {
 export default function WidgetIndex({ config = {}, agents = [], stats = [] }) {
     const { flash = {} } = usePage().props;
     const [copied, setCopied] = useState(false);
+    const [origin, setOrigin] = useState('https://YOURDOMAIN');
+
+    useEffect(() => {
+        if (typeof window !== 'undefined' && window.location?.origin) {
+            setOrigin(window.location.origin);
+        }
+    }, []);
 
     const form = useForm({
         title: config.title ?? 'Chat with us',
@@ -29,7 +36,7 @@ export default function WidgetIndex({ config = {}, agents = [], stats = [] }) {
         enabled: config.enabled ?? false,
     });
 
-    const snippet = `<script src="https://YOURDOMAIN/widget/${config.public_token ?? 'TOKEN'}.js" async></script>`;
+    const snippet = `<script src="${origin}/widget/${config.public_token ?? 'TOKEN'}.js" async></script>`;
 
     const handleSubmit = (e) => {
         e.preventDefault();
