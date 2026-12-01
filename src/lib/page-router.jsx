@@ -123,35 +123,12 @@ export function RouterBridge() {
     return null;
 }
 
-function getBasePath() {
-    if (process.env.NEXT_PUBLIC_BASE_PATH !== undefined && process.env.NEXT_PUBLIC_BASE_PATH !== '') {
-        return process.env.NEXT_PUBLIC_BASE_PATH.replace(/\/+$/, '');
-    }
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL;
-    if (appUrl) {
-        try {
-            const p = new URL(appUrl).pathname.replace(/\/+$/, '');
-            if (p) return p;
-        } catch {}
-    }
-    if (typeof window !== 'undefined') {
-        const match = window.location.pathname.match(/^(\/[^\/]+)\/(admin|app|login|register|api|password|verify)/);
-        if (match) return match[1];
-    }
-    return '';
-}
-
 function navigate(url, { replace = false } = {}) {
-    const base = getBasePath();
-    const cleanUrl = base && url.startsWith(base) ? url.slice(base.length) || '/' : url;
     if (nextRouter) {
         // Inside a transition so <RouteProgress> can track the real pending state.
-        withRouteProgress(() => (replace ? nextRouter.replace(cleanUrl) : nextRouter.push(cleanUrl)));
+        withRouteProgress(() => (replace ? nextRouter.replace(url) : nextRouter.push(url)));
     } else if (typeof window !== 'undefined') {
-        const target = url.startsWith('http://') || url.startsWith('https://')
-            ? url
-            : `${base}${cleanUrl.startsWith('/') ? '' : '/'}${cleanUrl}`;
-        replace ? window.location.replace(target) : window.location.assign(target);
+        replace ? window.location.replace(url) : window.location.assign(url);
     }
 }
 
@@ -216,11 +193,9 @@ function toFormData(data) {
  * is mechanical, which keeps every `route()` call in the UI unchanged.
  */
 export function apiUrl(url) {
-    const base = getBasePath();
     const [path, query] = String(url).split('?');
-    const cleanPath = base && path.startsWith(base) ? path.slice(base.length) : path;
-    const prefixed = cleanPath.startsWith('/api/') ? cleanPath : `/api${cleanPath.startsWith('/') ? '' : '/'}${cleanPath}`;
-    return `${base}${prefixed}${query ? `?${query}` : ''}`;
+    if (path.startsWith('/api/')) return url;
+    return `/api${path.startsWith('/') ? '' : '/'}${path}${query ? `?${query}` : ''}`;
 }
 
 /**

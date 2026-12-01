@@ -23,13 +23,13 @@ test('detects an incomplete build before it is served', async (t) => {
     assert.equal((await checkBuild(directory)).errors.length, 0);
 });
 
-test('checks prefixed public assets and rejects 404 and HTML fallbacks', async (t) => {
+test('checks public assets and rejects 404 and HTML fallbacks', async (t) => {
     let assetMode = 'ok';
     const server = http.createServer((request, response) => {
-        if (request.url === '/callmine/') {
+        if (request.url === '/') {
             response.setHeader('Content-Type', 'text/html');
-            response.end('<script src="/callmine/_next/static/chunks/test.js"></script>');
-        } else if (request.url === '/callmine/_next/static/chunks/test.js') {
+            response.end('<script src="/_next/static/chunks/test.js"></script>');
+        } else if (request.url === '/_next/static/chunks/test.js') {
             response.statusCode = assetMode === 'missing' ? 404 : 200;
             response.setHeader('Content-Type', assetMode === 'ok' ? 'application/javascript' : 'text/html');
             response.end(assetMode === 'ok' ? 'console.log(1)' : '<html>fallback</html>');
@@ -40,7 +40,7 @@ test('checks prefixed public assets and rejects 404 and HTML fallbacks', async (
     });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     t.after(() => new Promise((resolve) => { server.closeAllConnections(); server.close(resolve); }));
-    const url = `http://127.0.0.1:${server.address().port}/callmine/`;
+    const url = `http://127.0.0.1:${server.address().port}/`;
     assert.equal((await checkDeployment(url)).errors.length, 0);
     assetMode = 'missing';
     assert.match((await checkDeployment(url)).errors[0], /HTTP 404/);

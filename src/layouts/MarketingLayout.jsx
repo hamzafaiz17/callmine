@@ -8,34 +8,6 @@ import { MARKETING_STYLES } from '@/components/marketing/ui';
 import ThemeToggle from '@/components/ThemeToggle';
 import CalloraLogo from '@/components/CalloraLogo';
 
-function getBasePath() {
-    if (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_BASE_PATH !== undefined && process.env.NEXT_PUBLIC_BASE_PATH !== '') {
-        return process.env.NEXT_PUBLIC_BASE_PATH.replace(/\/+$/, '');
-    }
-    const appUrl = (typeof process !== 'undefined' && (process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL)) || '';
-    if (appUrl) {
-        try {
-            return new URL(appUrl).pathname.replace(/\/+$/, '');
-        } catch {}
-    }
-    return '';
-}
-
-function resolveSectionHref(href) {
-    if (!href) return '#';
-    const base = getBasePath();
-    if (href === '/#' || href === '#') {
-        return base ? `${base}/#` : '/#';
-    }
-    if (href.startsWith('/#')) {
-        return `${base}${href}`;
-    }
-    if (href.startsWith('#')) {
-        return `${base}/${href}`;
-    }
-    return href;
-}
-
 const NAV = [
     ['Features', '/#features'],
     ['How it works', '/#how'],
@@ -68,7 +40,7 @@ export default function MarketingLayout({ children, title, description, schema, 
                 e.preventDefault();
                 target.scrollIntoView({ behavior: 'smooth' });
                 if (typeof window !== 'undefined') {
-                    window.history.pushState(null, '', resolveSectionHref(href));
+                    window.history.pushState(null, '', href.startsWith('/') ? href : `/${href}`);
                 }
                 setMenu(false);
             }
@@ -109,7 +81,7 @@ export default function MarketingLayout({ children, title, description, schema, 
                     </Link>
 
                     <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
-                        {NAV.map(([label, href]) => <a key={href} href={resolveSectionHref(href)} onClick={(e) => handleSectionClick(e, href)} className="rounded-lg px-3 py-2 text-sm text-neutral-600 dark:text-neutral-400 transition hover:text-neutral-900 dark:hover:text-white">{label}</a>)}
+                        {NAV.map(([label, href]) => <a key={href} href={href} onClick={(e) => handleSectionClick(e, href)} className="rounded-lg px-3 py-2 text-sm text-neutral-600 dark:text-neutral-400 transition hover:text-neutral-900 dark:hover:text-white">{label}</a>)}
                         <Link href={route('frontend.faq')} className="rounded-lg px-3 py-2 text-sm text-neutral-600 dark:text-neutral-400 transition hover:text-neutral-900 dark:hover:text-white">FAQ</Link>
                     </nav>
 
@@ -129,7 +101,7 @@ export default function MarketingLayout({ children, title, description, schema, 
                 {menu && (
                     <div className="border-t border-neutral-200 dark:border-white/10 bg-white/95 dark:bg-ink-950/95 px-4 py-3 md:hidden">
                         {NAV.map(([label, href]) => (
-                            <a key={href} href={resolveSectionHref(href)} onClick={(e) => handleSectionClick(e, href)} className="block rounded-lg px-3 py-2.5 text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white">{label}</a>
+                            <a key={href} href={href} onClick={(e) => handleSectionClick(e, href)} className="block rounded-lg px-3 py-2.5 text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white">{label}</a>
                         ))}
                         <Link href={route('frontend.faq')} onClick={() => setMenu(false)} className="block rounded-lg px-3 py-2.5 text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5 hover:text-neutral-900 dark:hover:text-white">FAQ</Link>
                         <div className="mt-2 flex items-center justify-between border-t border-neutral-200 dark:border-white/10 px-3 pt-3 text-sm text-neutral-600 dark:text-neutral-400">
@@ -170,7 +142,7 @@ export default function MarketingLayout({ children, title, description, schema, 
                                     <ul className="mt-4 space-y-2.5 text-sm">
                                         {links.map(([label, href]) => (
                                             <li key={label}>{href.startsWith('/#') || href === '#' || href.startsWith('#')
-                                                ? <a href={resolveSectionHref(href)} onClick={(e) => handleSectionClick(e, href)} className="text-neutral-600 dark:text-neutral-400 transition hover:text-neutral-900 dark:hover:text-white">{label}</a>
+                                                ? <a href={href} onClick={(e) => handleSectionClick(e, href)} className="text-neutral-600 dark:text-neutral-400 transition hover:text-neutral-900 dark:hover:text-white">{label}</a>
                                                 : <Link href={href} className="text-neutral-600 dark:text-neutral-400 transition hover:text-neutral-900 dark:hover:text-white">{label}</Link>}</li>
                                         ))}
                                     </ul>

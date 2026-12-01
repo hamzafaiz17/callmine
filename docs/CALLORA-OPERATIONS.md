@@ -36,7 +36,7 @@ Retain the purchase certificate and obtain the appropriate marketplace rights fo
 - DATABASE_URL: local MySQL database `callmineai_local`; never point test scripts at production.
 - APP_KEY: preserves encrypted provider, mail and gateway credentials. Keep the original value and a private backup. Do not regenerate it on a populated database.
 - AUTH_SECRET: session signing secret; keep private.
-- APP_URL / NEXT_PUBLIC_APP_URL: actual public address. For subdirectory deployment also set NEXT_PUBLIC_BASE_PATH before building.
+- APP_URL / NEXT_PUBLIC_APP_URL: actual public address (root domain, e.g., `https://example.com`).
 - APP_NAME and Admin general settings: application title and company details. The logo components have Callora artwork; the local APP_NAME is now Callora; database company/contact details still need approved business information. Replace with approved company details before launch.
 - APP_DEMO_MODE: current local value is false. Demo mode is separate from license activation.
 - Never commit .env, database dumps, uploaded private files or API keys. .gitignore already excludes them.

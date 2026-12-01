@@ -42,8 +42,7 @@ export default function AgentTest({ agent, onClose }) {
         setBusy(true); setError(''); controller.current = new AbortController();
         const question = message.trim();
         try {
-            const base = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
-            const response = await fetch(`${base}/api/app/agents/${agent.id}/test`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: question, voice, reset: rows.length === 0 }), signal: controller.current.signal });
+            const response = await fetch(`/api/app/agents/${agent.id}/test`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: question, voice, reset: rows.length === 0 }), signal: controller.current.signal });
             const data = await response.json();
             if (!response.ok) throw new Error(data.message || 'Test unavailable.');
             if (stopped.current) return;

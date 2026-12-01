@@ -87,28 +87,9 @@ function normalizeParams(params, segments) {
     return bag;
 }
 
-function getBasePath() {
-    if (process.env.NEXT_PUBLIC_BASE_PATH !== undefined && process.env.NEXT_PUBLIC_BASE_PATH !== '') {
-        return process.env.NEXT_PUBLIC_BASE_PATH.replace(/\/+$/, '');
-    }
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL;
-    if (appUrl) {
-        try {
-            const p = new URL(appUrl).pathname.replace(/\/+$/, '');
-            if (p) return p;
-        } catch {}
-    }
-    if (typeof window !== 'undefined') {
-        const match = window.location.pathname.match(/^(\/[^\/]+)\/(admin|app|login|register|api|password|verify)/);
-        if (match) return match[1];
-    }
-    return '';
-}
-
 function appUrl() {
     if (typeof window !== 'undefined') {
-        const base = getBasePath();
-        return `${window.location.origin}${base}`;
+        return window.location.origin;
     }
     return (
         process.env.NEXT_PUBLIC_APP_URL ||
@@ -138,13 +119,11 @@ function escapeRx(s) {
 /** Reverse lookup: URL path -> route name (best match, longest literal prefix). */
 export function currentName(path) {
     if (!path) return null;
-    const base = getBasePath();
-    const cleanPath = base && path.startsWith(base) ? path.slice(base.length) || '/' : path;
     let best = null;
     let bestScore = -1;
     for (const [name, def] of Object.entries(routes)) {
         const rx = new RegExp('^' + def.uri.replace(/\{\w+\??\}/g, '[^/]+').replace(/\//g, '\\/') + '$');
-        if (rx.test(cleanPath)) {
+        if (rx.test(path)) {
             const score = def.uri.replace(/\{\w+\??\}/g, '').length;
             if (score > bestScore) {
                 best = name;
