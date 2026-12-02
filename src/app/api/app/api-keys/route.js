@@ -41,5 +41,5 @@ export const POST = handler(async (request) => {
     });
 
     // The plaintext key is returned once — the UI shows it, then it is unrecoverable.
-    return NextResponse.json({ newKey: { id: Number(key.id), plain: plaintext } });
+    return NextResponse.json({ flash: { newKey: { id: Number(key.id), plain: plaintext } } });
 });

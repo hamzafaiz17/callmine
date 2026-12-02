@@ -11,10 +11,20 @@ import { Code2, Plus, Trash2, Ban, Copy, X, BookOpen } from 'lucide-react';
 
 const inputCls = 'w-full rounded-soft border border-neutral-200 dark:border-ink-700 bg-white dark:bg-ink-900 px-3 py-2 text-sm';
 
-function CreateModal({ scopes, onClose }) {
+function CreateModal({ scopes, onClose, onCreated }) {
     const form = useForm({ name: '', scopes: ['calls:read', 'calls:write'], ip_whitelist: '' });
     const toggle = (s) => form.setData('scopes', form.data.scopes.includes(s) ? form.data.scopes.filter((x) => x !== s) : [...form.data.scopes, s]);
-    const submit = (e) => { e.preventDefault(); form.post(route('client.api-keys.store'), { preserveScroll: true, onSuccess: onClose }); };
+    const submit = (e) => {
+        e.preventDefault();
+        form.post(route('client.api-keys.store'), {
+            preserveScroll: true,
+            onSuccess: (payload) => {
+                const created = payload?.flash?.newKey || payload?.newKey;
+                if (created) onCreated?.(created);
+                onClose();
+            },
+        });
+    };
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
             <form onSubmit={submit} className="w-full max-w-md space-y-3 rounded-soft-lg bg-white dark:bg-ink-900 p-5 shadow-soft-xl" onClick={(e) => e.stopPropagation()}>
@@ -34,9 +44,19 @@ function CreateModal({ scopes, onClose }) {
 
 export default function ApiKeysIndex({ keys = [], availableScopes = [], limit = 0, auditLog = [], newKey = null, stats = [] }) {
     const [creating, setCreating] = useState(false);
+    const [createdKey, setCreatedKey] = useState(null);
+    const [copied, setCopied] = useState(false);
     const { props } = usePage();
-    const flashKey = newKey || props.flash?.newKey;
-    const copy = (s) => navigator.clipboard?.writeText(s);
+    const flashKey = createdKey || newKey || props.flash?.newKey;
+    const copy = async (s) => {
+        try {
+            await navigator.clipboard?.writeText(s);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1800);
+        } catch {
+            // clipboard unavailable
+        }
+    };
     const revoke = (k) => { if (confirm(`Revoke "${k.name}"?`)) router.post(route('client.api-keys.revoke', k.id), {}, { preserveScroll: true }); };
     const remove = (k) => { if (confirm(`Delete "${k.name}"?`)) router.delete(route('client.api-keys.destroy', k.id), { preserveScroll: true }); };
     const activeCount = keys.filter((k) => !k.revoked).length;
@@ -58,7 +78,7 @@ export default function ApiKeysIndex({ keys = [], availableScopes = [], limit = 
                 {flashKey && (
                     <div className="rounded-soft-lg border border-signal-300 bg-signal-50 dark:bg-signal-900/20 dark:border-signal-800 p-4">
                         <p className="text-sm font-medium text-signal-800 dark:text-signal-200">Copy your API key now — it won't be shown again.</p>
-                        <div className="mt-2 flex items-center gap-2"><code className="flex-1 truncate rounded bg-white dark:bg-ink-900 px-3 py-2 font-mono text-xs">{flashKey.plain}</code><button onClick={() => copy(flashKey.plain)} className="rounded-soft bg-brand-600 px-3 py-2 text-white hover:bg-brand-500"><Copy className="h-4 w-4" /></button></div>
+                        <div className="mt-2 flex items-center gap-2"><code className="flex-1 truncate rounded bg-white dark:bg-ink-900 px-3 py-2 font-mono text-xs">{flashKey.plain}</code><button onClick={() => copy(flashKey.plain)} className="inline-flex items-center gap-1.5 rounded-soft bg-brand-600 px-3 py-2 text-xs font-medium text-white hover:bg-brand-500"><Copy className="h-4 w-4" />{copied ? 'Copied' : 'Copy'}</button></div>
                     </div>
                 )}
 
@@ -91,7 +111,7 @@ export default function ApiKeysIndex({ keys = [], availableScopes = [], limit = 
                     </div>
                 )}
             </div>
-            {creating && <CreateModal scopes={availableScopes} onClose={() => setCreating(false)} />}
+            {creating && <CreateModal scopes={availableScopes} onClose={() => setCreating(false)} onCreated={setCreatedKey} />}
         </ClientLayout>
     );
 }
