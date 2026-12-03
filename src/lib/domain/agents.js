@@ -20,6 +20,30 @@ export async function agentFormData(clientId) {
         select: { id: true, title: true, type: true, status: true },
     });
 
+    const savedTemplates = await prisma.promptTemplate.findMany({
+        where: { OR: [{ client_id: BigInt(clientId) }, { is_system: true }] },
+        orderBy: { id: 'desc' },
+        select: { id: true, name: true, content: true },
+    });
+
+    const defaultTemplates = [
+        {
+            key: 'preset-lead',
+            label: 'Lead qualification',
+            prompt: 'You are a friendly AI agent qualifying leads. Greet the contact, confirm their interest, ask qualifying questions about budget, need and timeline, and book a follow-up if they are a good fit.',
+        },
+        {
+            key: 'preset-appointment',
+            label: 'Appointment reminder',
+            prompt: 'You are calling to confirm an upcoming appointment. Confirm the date and time, offer to reschedule if needed, and thank them.',
+        },
+        {
+            key: 'preset-survey',
+            label: 'Customer survey',
+            prompt: 'You are conducting a short satisfaction survey. Ask the contact to rate their experience from 1 to 5, capture any feedback, and thank them for their time.',
+        },
+    ];
+
     return plain({
         voices,
         llmModels: Object.entries(config.calling.llm_models).map(([value, m]) => ({
@@ -33,18 +57,12 @@ export async function agentFormData(clientId) {
         tones: ['Professional', 'Friendly', 'Casual', 'Empathetic', 'Authoritative'],
         personalities: ['Helpful', 'Persuasive', 'Assertive', 'Empathetic', 'Concise'],
         promptTemplates: [
-            {
-                label: 'Lead qualification',
-                prompt: 'You are a friendly AI agent qualifying leads. Greet the contact, confirm their interest, ask qualifying questions about budget, need and timeline, and book a follow-up if they are a good fit.',
-            },
-            {
-                label: 'Appointment reminder',
-                prompt: 'You are calling to confirm an upcoming appointment. Confirm the date and time, offer to reschedule if needed, and thank them.',
-            },
-            {
-                label: 'Customer survey',
-                prompt: 'You are conducting a short satisfaction survey. Ask the contact to rate their experience from 1 to 5, capture any feedback, and thank them for their time.',
-            },
+            ...savedTemplates.map((t) => ({
+                key: `tpl-${t.id}`,
+                label: t.name,
+                prompt: t.content,
+            })),
+            ...defaultTemplates,
         ],
         knowledgeBase,
     });

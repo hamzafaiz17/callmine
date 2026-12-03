@@ -110,7 +110,7 @@ export default function AgentForm({ agent, voices = [], llmModels = [], voiceCos
                         <Field label="System prompt" error={errors.system_prompt}>
                             <div className="mb-2 flex flex-wrap gap-1.5">
                                 {promptTemplates.map((tpl) => (
-                                    <button type="button" key={tpl.label} onClick={() => setData('system_prompt', tpl.prompt)} className="rounded-full bg-brand-50 dark:bg-brand-500/10 px-2.5 py-1 text-[11px] font-medium text-brand-700 dark:text-brand-300 hover:bg-brand-100">{tpl.label}</button>
+                                    <button type="button" key={tpl.key || tpl.label} onClick={() => setData('system_prompt', tpl.prompt)} className="rounded-full bg-brand-50 dark:bg-brand-500/10 px-2.5 py-1 text-[11px] font-medium text-brand-700 dark:text-brand-300 hover:bg-brand-100">{tpl.label}</button>
                                 ))}
                             </div>
                             <textarea rows="6" className={inputCls} value={data.system_prompt} onChange={(e) => setData('system_prompt', e.target.value)} placeholder="Describe how the agent should behave on the call…" />
